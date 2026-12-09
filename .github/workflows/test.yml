@@ -1,0 +1,35 @@
+name: RLS tests
+
+# Levanta Supabase local en Docker con las migraciones del repo y
+# verifica las reglas de seguridad con dos usuarios de prueba.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  rls:
+    runs-on: ubuntu-latest
+    env:
+      # valores de relleno: en local los proveedores OAuth no se usan
+      SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID: local
+      SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET: local
+      SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID: local
+      SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET: local
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start local Supabase
+        run: npx supabase start -x studio,imgproxy,logflare,vector,edge-runtime,supavisor,realtime,mailpit
+      - name: Export local keys
+        run: node scripts/local-env.mjs >> "$GITHUB_ENV"
+      - name: Run RLS tests
+        run: npm run test:rls
+      - name: Stop Supabase
+        if: always()
+        run: npx supabase stop --no-backup
