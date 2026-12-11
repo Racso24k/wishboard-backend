@@ -151,6 +151,7 @@ export type Database = {
     }
     Functions: {
       are_friends: { Args: { a: string; b: string }; Returns: boolean }
+      delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined }
       get_friend_board: { Args: { target: string }; Returns: Json }
       has_profile: { Args: Record<PropertyKey, never>; Returns: boolean }
     }

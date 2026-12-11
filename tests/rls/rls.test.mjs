@@ -145,4 +145,22 @@ describe('RLS de Wishboard', () => {
     const anon = await call('GET', '/rest/v1/posts?select=body')
     assert.deepEqual(anon.data, [])
   })
+
+  test('cada quien puede eliminar su propia cuenta y se borra todo', async () => {
+    const caro = await signUp('caro')
+    await call('POST', '/rest/v1/boards', { token: caro.token, body: { user_id: caro.id, data: sampleBoard } })
+
+    const anon = await call('POST', '/rest/v1/rpc/delete_my_account', { body: {} })
+    assert.notEqual(anon.status, 204, 'sin sesión no se puede llamar')
+
+    const del = await call('POST', '/rest/v1/rpc/delete_my_account', { token: caro.token, body: {} })
+    assert.equal(del.status, 204, JSON.stringify(del.data))
+
+    const user = await call('GET', `/auth/v1/admin/users/${caro.id}`, { key: SERVICE })
+    assert.equal(user.status, 404, 'el usuario ya no existe')
+    const board = await call('GET', `/rest/v1/boards?user_id=eq.${caro.id}&select=user_id`, { key: SERVICE })
+    assert.deepEqual(board.data, [], 'su tablero se borró en cascada')
+    const others = await call('GET', '/rest/v1/boards?select=user_id', { key: SERVICE })
+    assert.ok(others.data.some((b) => b.user_id === ana.id), 'los demás tableros siguen intactos')
+  })
 })

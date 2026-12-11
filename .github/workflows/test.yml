@@ -32,10 +32,12 @@ jobs:
         run: npm run test:rls
       - name: Check types/database.ts is up to date
         # Si una migración cambia el esquema y no se regeneraron los tipos, falla aquí.
-        # Se ignora la versión de PostgREST porque la local y la del proyecto pueden diferir.
+        # Ambos archivos pasan por Prettier porque el generador remoto formatea y el local no;
+        # se ignora la versión de PostgREST porque la local y la del proyecto pueden diferir.
         run: |
           npx supabase gen types typescript --local --schema public > /tmp/database.ts
-          diff -u <(grep -v PostgrestVersion types/database.ts) <(grep -v PostgrestVersion /tmp/database.ts) \
+          norm() { npx --yes prettier@3 --parser typescript < "$1" | grep -v PostgrestVersion; }
+          diff -u <(norm types/database.ts) <(norm /tmp/database.ts) \
             || { echo "::error::types/database.ts no coincide con las migraciones. Corre npm run types:remote y haz commit."; exit 1; }
       - name: Stop Supabase
         if: always()

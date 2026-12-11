@@ -79,6 +79,10 @@ Configuración del repo en GitHub (Settings > Secrets and variables > Actions):
 
 Los proveedores OAuth usan como callback `https://<ref>.supabase.co/auth/v1/callback`.
 
+## Eliminar cuenta
+
+`delete_my_account()` (migración `20261211090000_delete_account.sql`) borra al usuario que la llama de `auth.users`; por las claves foráneas con `on delete cascade` se borran también su perfil, nombre privado, tablero, amistades y publicaciones. Las fotos del bucket `media` las elimina la app antes de llamarla, porque Storage no permite borrar archivos desde SQL. Solo la pueden ejecutar usuarios con sesión.
+
 ## Tipos compartidos con el frontend
 
 `types/database.ts` tiene los tipos TypeScript de las tablas, funciones y enums, generados desde el esquema con `supabase gen types`. El frontend los copia con `npm run types:sync` y crea el cliente como `createClient<Database>()`, así un cambio de tabla rompe el build del frontend en vez de fallar en producción.
