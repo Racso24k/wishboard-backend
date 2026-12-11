@@ -79,6 +79,13 @@ Configuración del repo en GitHub (Settings > Secrets and variables > Actions):
 
 Los proveedores OAuth usan como callback `https://<ref>.supabase.co/auth/v1/callback`.
 
+## Tipos compartidos con el frontend
+
+`types/database.ts` tiene los tipos TypeScript de las tablas, funciones y enums, generados desde el esquema con `supabase gen types`. El frontend los copia con `npm run types:sync` y crea el cliente como `createClient<Database>()`, así un cambio de tabla rompe el build del frontend en vez de fallar en producción.
+
+- Después de aplicar una migración: `npm run types:remote` (o `npm run types` con Supabase local) y commit del archivo.
+- El workflow de pruebas regenera los tipos desde las migraciones y falla si el archivo quedó desactualizado.
+
 ## Costo
 
 Todo corre en el plan gratuito de Supabase (500 MB de base de datos, 1 GB de archivos, 50,000 usuarios activos al mes). El plan gratis pausa el proyecto tras una semana sin uso; `keepalive.yml` hace una consulta liviana cada 3 días para evitarlo.
